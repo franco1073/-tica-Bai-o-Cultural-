@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ótica Baião Cultural – Meu Sistema</title>
+    <style>
+        :root {
+            --cor-principal: #1e3a5f;
+            --cor-destaque: #e9b13b;
+            --fundo: #f9f7f3;
+            --branco: #ffffff;
+            --sombra: 0 4px 12px rgba(0,0,0,0.06);
+            --borda: #e0dcd5;
+            --texto: #2d2a26;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--fundo);
+            color: var(--texto);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, #1a365d, #2c5282);
+            color: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        header h1:hover { color: var(--cor-destaque); }
+        .data-hora { font-size: 0.9rem; opacity: 0.9; }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            background: var(--branco);
+            border-bottom: 2px solid var(--borda);
+            padding: 0 1rem;
+        }
+        nav button {
+            background: transparent;
+            border: none;
+            padding: 0.9rem 1.2rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #4a5568;
+            cursor: pointer;
+            transition: 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        nav button:hover { color: var(--cor-principal); background: #f0ede6; }
+        nav button.active-tab {
+            color: var(--cor-principal);
+            border-bottom: 3px solid var(--cor-principal);
+            font-weight: 600;
+        }
+        main { padding: 1.5rem; max-width: 1300px; margin: 0 auto; }
+        section { display: none; animation: fade 0.3s; }
+        section.active { display: block; }
+        @keyframes fade { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .card {
+            background: var(--branco);
+            padding: 1.5rem;
+            border-radius: 14px;
+            box-shadow: var(--sombra);
+            margin-bottom: 1.5rem;
+        }
+        .card h2 { font-size: 1.3rem; margin-bottom: 1rem; color: var(--cor-principal); display: flex; align-items: center; gap: 0.4rem; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1.5px solid var(--borda);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: #fefefe;
+            transition: 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--cor-principal);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44,82,130,0.1);
+        }
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: 0.2s;
+        }
+        .btn-primario { background: var(--cor-principal); color: white; }
+        .btn-primario:hover { background: #1a365d; }
+        .btn-perigo { background: #e53e3e; color: white; }
+        .btn-perigo:hover { background: #c53030; }
+        .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.75rem; border-radius: 6px; border: none; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.8rem; }
+        th { background: #f0ede6; padding: 0.75rem; text-align: left; font-weight: 600; color: var(--cor-principal); }
+        td { padding: 0.65rem; border-top: 1px solid var(--borda); }
+        tbody tr:hover { background: #faf9f7; }
+        .badge { padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
+        .badge-ok { background: #c6f6d5; color: #276749; }
+        .badge-baixo { background: #fed7d7; color: #9b2c2c; }
+        .acoes { display: flex; gap: 0.3rem; }
+
+        /* dashboard cards */
+        .mini-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .mini-card { background: white; padding: 1.2rem; border-radius: 12px; box-shadow: var(--sombra); text-align: center; }
+        .mini-card .valor { font-size: 2rem; font-weight: 700; color: var(--cor-principal); }
+        .mini-card .rotulo { font-size: 0.8rem; color: #718096; text-transform: uppercase; }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; text-align: center; }
+            nav button { padding: 0.7rem 0.5rem; font-size: 0.75rem; }
+            .grid-form { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 id="nomeOtica" title="Clique para personalizar">👓 Ótica Baião Cultural</h1>
+    <span class="data-hora" id="dataHora"></span>
+</header>
+
+<nav id="navPrincipal">
+    <button class="active-tab" data-tab="dashboard">📊 Início</button>
+    <button data-tab="clientes">👥 Clientes</button>
+    <button data-tab="produtos">🕶️ Produtos</button>
+    <button data-tab="estoque">📦 Estoque</button>
+    <button data-tab="receita">📋 Receitas</button>
+    <button data-tab="vendas">💰 Vendas</button>
+    <button data-tab="laboratorio">🏭 Laboratório</button>
+    <button data-tab="financeiro">💳 Financeiro</button>
+</nav>
+
+<main>
+    <!-- Dashboard -->
+    <section id="dashboard" class="active">
+        <div class="mini-cards" id="dashCards"></div>
+        <div class="card">
+            <h2>⚠️ Produtos com estoque baixo</h2>
+            <table id="tabelaEstoqueBaixo"></table>
+        </div>
+    </section>
+
+    <!-- Clientes -->
+    <section id="clientes">
+        <div class="card">
+            <h2>👥 Seus Clientes</h2>
+            <div class="grid-form">
+                <input id="c_nome" placeholder="Nome completo">
+                <input id="c_cpf" placeholder="CPF">
+                <input id="c_tel" placeholder="Telefone">
+                <input id="c_email" placeholder="E-mail">
+                <input id="c_nasc" type="date" placeholder="Nascimento">
+            </div>
+            <textarea id="c_obs" placeholder="Observações (ex.: alergias, preferências)" rows="2"></textarea>
+            <div style="margin-top:1rem; display:flex; gap:0.5rem;">
+                <button class="btn btn-primario" id="btnSalvarCliente" onclick="salvarCliente()">💾 Salvar</button>
+                <button class="btn btn-perigo" id="btnCancelarCliente" style="display:none;" onclick="cancelarEdicaoCliente()">Cancelar</button>
+            </div>
+            <table id="clientesTabela"></table>
+        </div>
+    </section>
+
+    <!-- Produtos -->
+    <section id="produtos">
+        <div class="card">
+            <h2>🕶️ Produtos</h2>
+            <div class="grid-form">
+                <input id="p_codigo" placeholder="Código">
+                <input id="p_nome" placeholder="Nome do produto">
+                <select id="p_categoria">
+                    <option value="">Categoria</option>
+                    <option>Armação</option>
+                    <option>Lente</option>
+                    <option>Óculos de Sol</option>
+                    <option>Lente de Contato</option>
+                    <option>Acessório</option>
+                </select>
+                <input id="p_marca" placeholder="Marca">
+                <input id="p_fornecedor" placeholder="Fornecedor">
+                <input id="p_custo" type="number" step="0.01" placeholder="Custo R$">
+                <input id="p_preco" type="number" step="0.01" placeholder="Preço venda R$">
+                <input id="p_qtd" type="number" placeholder="Estoque">
+                <input id="p_min" type="number" placeholder="Estoque mínimo">
+            </div>
+            <textarea id="p_descricao" placeholder="Descrição" rows="2"></textarea>
+            <div style="margin-top:1rem;">
+                <button class="btn btn-primario" id="btnSalvarProduto" onclick="salvarProduto()">💾 Salvar</button>
+                <button class="btn btn-perigo" id="btnCancelarProduto" style="display:none;" onclick="cancelarEdicaoProduto()">Cancelar</button>
+            </div>
+            <table id="produtosTabela"></table>
+        </div>
+    </section>
+
+    <!-- Estoque -->
+    <section id="estoque">
+        <div class="card">
+            <h2>📦 Estoque Atual</h2>
+            <table id="estoqueTabela"></table>
+            <h3 style="margin-top:1.5rem;">🔄 Movimentação rápida</h3>
+            <div class="grid-form">
+                <select id="mov_produto"></select>
+                <select id="mov_tipo"><option value="entrada">Entrada (+)</option><option value="saida">Saída (-)</option></select>
+                <input id="mov_qtd" type="number" placeholder="Quantidade" min="1">
+                <button class="btn btn-primario" onclick="movimentarEstoque()">Registrar</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Receitas -->
+    <section id="receita">
+        <div class="card">
+            <h2>📋 Receitas Oftalmológicas</h2>
+            <div class="grid-form">
+                <select id="r_cliente"></select>
+                <input id="r_medico" placeholder="Médico">
+                <input id="r_data" type="date">
+                <input id="od_esf" placeholder="OD Esf">
+                <input id="od_cil" placeholder="OD Cil">
+                <input id="od_eixo" placeholder="OD Eixo">
+                <input id="oe_esf" placeholder="OE Esf">
+                <input id="oe_cil" placeholder="OE Cil">
+                <input id="oe_eixo" placeholder="OE Eixo">
+            </div>
+            <textarea id="r_obs" placeholder="Observações"></textarea>
+            <button class="btn btn-primario" onclick="salvarReceita()" style="margin-top:0.5rem;">💾 Salvar Receita</button>
+            <table id="receitaTabela"></table>
+        </div>
+    </section>
+
+    <!-- Vendas -->
+    <section id="vendas">
+        <div class="card">
+            <h2>💰 Registrar Venda</h2>
+            <div class="grid-form">
+                <select id="v_cliente"></select>
+                <select id="v_produto"></select>
+                <input id="v_qtd" type="number" placeholder="Qtd" value="1" min="1">
+                <input id="v_desconto" type="number" step="0.01" placeholder="Desconto R$" value="0">
+                <select id="v_forma"><option>Dinheiro</option><option>Cartão Crédito</option><option>Cartão Débito</option><option>PIX</option><option>Boleto</option></select>
+                <input id="v_parcelas" type="number" placeholder="Parcelas" value="1" min="1">
+            </div>
+            <button class="btn btn-primario" onclick="registrarVenda()">💸 Finalizar Venda</button>
+            <table id="vendasTabela"></table>
+        </div>
+    </section>
+
+    <!-- Laboratório -->
+    <section id="laboratorio">
+        <div class="card">
+            <h2>🏭 Pedidos ao Laboratório</h2>
+            <div class="grid-form">
+                <select id="l_cliente"></select>
+                <input id="l_produto" placeholder="Produto/Lente">
+                <select id="l_status"><option>Enviado</option><option>Em Produção</option><option>Pronto</option><option>Entregue</option></select>
+                <input id="l_previsao" type="date" placeholder="Previsão">
+            </div>
+            <button class="btn btn-primario" onclick="addPedido()">➕ Criar Pedido</button>
+            <table id="labTabela"></table>
+        </div>
+    </section>
+
+    <!-- Financeiro -->
+    <section id="financeiro">
+        <div class="card">
+            <h2>💳 Resumo Financeiro</h2>
+            <div class="mini-cards" id="cardsFinanceiro"></div>
+            <table id="finTabela"></table>
+        </div>
+    </section>
+</main>
+
+<script>
+(function() {
+    // ============ DADOS ============
+    let storage = {
+        getItem: (k) => { try { return localStorage.getItem(k); } catch(e) { return null; } },
+        setItem: (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} }
+    };
+
+    let clientes = JSON.parse(storage.getItem('oticaclientes')) || [
+        { nome: 'Maria Silva', cpf: '123.456.789-00', tel: '(11) 99999-0001', email: 'maria@email.com', nasc: '1985-03-22', obs: 'Alérgica a níquel' },
+        { nome: 'João Oliveira', cpf: '987.654.321-00', tel: '(11) 98888-0002', email: 'joao@email.com', nasc: '1990-07-10', obs: '' }
+    ];
+    let produtos = JSON.parse(storage.getItem('oticaprodutos')) || [
+        { codigo: 'ARM001', nome: 'Armação Ray-Ban', categoria: 'Armação', marca: 'Ray-Ban', fornecedor: 'ÓticaDist', custo: 150, preco: 350, qtd: 12, min: 3, descricao: 'Clássica' },
+        { codigo: 'LEN001', nome: 'Lente Transitions', categoria: 'Lente', marca: 'Transitions', fornecedor: 'LentesBR', custo: 200, preco: 500, qtd: 5, min: 2, descricao: 'Fotossensível' }
+    ];
+    let vendas = JSON.parse(storage.getItem('oticavendas')) || [];
+    let receitas = JSON.parse(storage.getItem('oticareceitas')) || [];
+    let pedidos = JSON.parse(storage.getItem('oticapedidos')) || [];
+
+    let editandoCliente = null;
+    let editandoProduto = null;
+
+    function salvar() {
+        storage.setItem('oticaclientes', JSON.stringify(clientes));
+        storage.setItem('oticaprodutos', JSON.stringify(produtos));
+        storage.setItem('oticavendas', JSON.stringify(vendas));
+        storage.setItem('oticareceitas', JSON.stringify(receitas));
+        storage.setItem('oticapedidos', JSON.stringify(pedidos));
+    }
+
+    // ============ NAVEGAÇÃO ============
+    document.querySelectorAll('#navPrincipal button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#navPrincipal button').forEach(b => b.classList.remove('active-tab'));
+            btn.classList.add('active-tab');
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(btn.dataset.tab).classList.add('active');
+            renderizarTudo();
+        });
+    });
+
+    // ============ CLIENTES ============
+    window.salvarCliente = function() {
+        const cliente = {
+            nome: document.getElementById('c_nome').value.trim(),
+            cpf: document.getElementById('c_cpf').value.trim(),
+            tel: document.getElementById('c_tel').value.trim(),
+            email: document.getElementById('c_email').value.trim(),
+            nasc: document.getElementById('c_nasc').value,
+            obs: document.getElementById('c_obs').value.trim()
+        };
+        if (!cliente.nome) { alert('Nome obrigatório!'); return; }
+        if (editandoCliente !== null) {
+            clientes[editandoCliente] = cliente;
+            editandoCliente = null;
+            document.getElementById('btnSalvarCliente').textContent = '💾 Salvar';
+            document.getElementById('btnCancelarCliente').style.display = 'none';
+        } else {
+            clientes.push(cliente);
+        }
+        limparFormCliente();
+        salvar();
+        renderizarClientes();
+        renderizarSelects();
+    };
+
+    window.editarCliente = function(index) {
+        const c = clientes[index];
+        document.getElementById('c_nome').value = c.nome;
+        document.getElementById('c_cpf').value = c.cpf || '';
+        document.getElementById('c_tel').value = c.tel || '';
+        document.getElementById('c_email').value = c.email || '';
+        document.getElementById('c_nasc').value = c.nasc || '';
+        document.getElementById('c_obs').value = c.obs || '';
+        editandoCliente = index;
+        document.getElementById('btnSalvarCliente').textContent = '✏️ Atualizar';
+        document.getElementById('btnCancelarCliente').style.display = 'inline-flex';
+        document.querySelector('button[data-tab="clientes"]').click();
+    };
+
+    window.excluirCliente = function(index) {
+        if (confirm('Excluir cliente?')) { clientes.splice(index,1); salvar(); renderizarClientes(); renderizarSelects(); }
+    };
+
+    window.cancelarEdicaoCliente = function() {
+        limparFormCliente();
+        editandoCliente = null;
+        document.getElementById('btnSalvarCliente').textContent = '💾 Salvar';
+        document.getElementById('btnCancelarCliente').style.display = 'none';
+    };
+
+    function limparFormCliente() {
+        ['c_nome','c_cpf','c_tel','c_email','c_nasc','c_obs'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function renderizarClientes() {
+        let html = '<tr><th>Nome</th><th>CPF</th><th>Telefone</th><th>Email</th><th>Nasc</th><th>Ações</th></tr>';
+        clientes.forEach((c,i) => {
+            html += `<tr><td>${c.nome}</td><td>${c.cpf||'-'}</td><td>${c.tel||'-'}</td><td>${c.email||'-'}</td><td>${c.nasc||'-'}</td>
+            <td class="acoes"><button class="btn-sm btn-primario" onclick="editarCliente(${i})">Editar</button>
+            <button class="btn-sm btn-perigo" onclick="excluirCliente(${i})">Excluir</button></td></tr>`;
+        });
+        document.getElementById('clientesTabela').innerHTML = html || '<tr><td colspan="6">Nenhum cliente</td></tr>';
+    }
+
+    // ============ PRODUTOS ============
+    window.salvarProduto = function() {
+        const p = {
+            codigo: document.getElementById('p_codigo').value.trim(),
+            nome: document.getElementById('p_nome').value.trim(),
+            categoria: document.getElementById('p_categoria').value,
+            marca: document.getElementById('p_marca').value.trim(),
+            fornecedor: document.getElementById('p_fornecedor').value.trim(),
+            custo: parseFloat(document.getElementById('p_custo').value)||0,
+            preco: parseFloat(document.getElementById('p_preco').value)||0,
+            qtd: parseInt(document.getElementById('p_qtd').value)||0,
+            min: parseInt(document.getElementById('p_min').value)||0,
+            descricao: document.getElementById('p_descricao').value.trim()
+        };
+        if (!p.nome) { alert('Nome obrigatório!'); return; }
+        if (editandoProduto !== null) {
+            produtos[editandoProduto] = p;
+            editandoProduto = null;
+            document.getElementById('btnSalvarProduto').textContent = '💾 Salvar';
+            document.getElementById('btnCancelarProduto').style.display = 'none';
+        } else {
+            produtos.push(p);
+        }
+        limparFormProduto();
+        salvar();
+        renderizarProdutos();
+        renderizarSelects();
+    };
+
+    window.editarProduto = function(index) {
+        const p = produtos[index];
+        document.getElementById('p_codigo').value = p.codigo;
+        document.getElementById('p_nome').value = p.nome;
+        document.getElementById('p_categoria').value = p.categoria;
+        document.getElementById('p_marca').value = p.marca;
+        document.getElementById('p_fornecedor').value = p.fornecedor;
+        document.getElementById('p_custo').value = p.custo;
+        document.getElementById('p_preco').value = p.preco;
+        document.getElementById('p_qtd').value = p.qtd;
+        document.getElementById('p_min').value = p.min;
+        document.getElementById('p_descricao').value = p.descricao;
+        editandoProduto = index;
+        document.getElementById('btnSalvarProduto').textContent = '✏️ Atualizar';
+        document.getElementById('btnCancelarProduto').style.display = 'inline-flex';
+        document.querySelector('button[data-tab="produtos"]').click();
+    };
+
+    window.excluirProduto = function(index) {
+        if (confirm('Excluir produto?')) { produtos.splice(index,1); salvar(); renderizarProdutos(); renderizarSelects(); }
+    };
+
+    window.cancelarEdicaoProduto = function() {
+        limparFormProduto();
+        editandoProduto = null;
+        document.getElementById('btnSalvarProduto').textContent = '💾 Salvar';
+        document.getElementById('btnCancelarProduto').style.display = 'none';
+    };
+
+    function limparFormProduto() {
+        ['p_codigo','p_nome','p_categoria','p_marca','p_fornecedor','p_custo','p_preco','p_qtd','p_min','p_descricao'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function renderizarProdutos() {
+        let html = '<tr><th>Código</th><th>Nome</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr>';
+        produtos.forEach((p,i) => {
+            html += `<tr><td>${p.codigo||'-'}</td><td>${p.nome}</td><td>${p.categoria||'-'}</td><td>R$ ${p.preco.toFixed(2)}</td><td>${p.qtd} un.</td>
+            <td class="acoes"><button class="btn-sm btn-primario" onclick="editarProduto(${i})">Editar</button>
+            <button class="btn-sm btn-perigo" onclick="excluirProduto(${i})">Excluir</button></td></tr>`;
+        });
+        document.getElementById('produtosTabela').innerHTML = html || '<tr><td colspan="6">Nenhum produto</td></tr>';
+    }
+
+    // ============ ESTOQUE ============
+    function renderizarEstoque() {
+        let html = '<tr><th>Produto</th><th>Categoria</th><th>Qtd</th><th>Mín</th><th>Status</th><th>Valor Estoque</th></tr>';
+        produtos.forEach(p => {
+            const status = p.qtd <= p.min ? '<span class="badge badge-baixo">Baixo</span>' : '<span class="badge badge-ok">OK</span>';
+            html += `<tr><td>${p.nome}</td><td>${p.categoria||'-'}</td><td>${p.qtd}</td><td>${p.min}</td><td>${status}</td><td>R$ ${(p.custo*p.qtd).toFixed(2)}</td></tr>`;
+        });
+        document.getElementById('estoqueTabela').innerHTML = html;
+        document.getElementById('mov_produto').innerHTML = produtos.map((p,i) => `<option value="${i}">${p.nome} (${p.qtd})</option>`).join('');
+    }
+
+    window.movimentarEstoque = function() {
+        const idx = parseInt(document.getElementById('mov_produto').value);
+        const tipo = document.getElementById('mov_tipo').value;
+        const qtd = parseInt(document.getElementById('mov_qtd').value) || 0;
+        if (isNaN(idx) || qtd <= 0) { alert('Selecione produto e quantidade'); return; }
+        if (tipo === 'saida' && produtos[idx].qtd < qtd) { alert('Estoque insuficiente!'); return; }
+        produtos[idx].qtd += (tipo === 'entrada' ? qtd : -qtd);
+        document.getElementById('mov_qtd').value = '';
+        salvar();
+        renderizarEstoque();
+        renderizarProdutos();
+        renderizarSelects();
+    };
+
+    // ============ RECEITAS ============
+    window.salvarReceita = function() {
+        const r = {
+            cliente: document.getElementById('r_cliente').value,
+            medico: document.getElementById('r_medico').value,
+            data: document.getElementById('r_data').value,
+            od: `${document.getElementById('od_esf').value||'0'}/${document.getElementById('od_cil').value||'0'} eixo ${document.getElementById('od_eixo').value||'0'}`,
+            oe: `${document.getElementById('oe_esf').value||'0'}/${document.getElementById('oe_cil').value||'0'} eixo ${document.getElementById('oe_eixo').value||'0'}`,
+            obs: document.getElementById('r_obs').value
+        };
+        if (!r.cliente) { alert('Selecione cliente'); return; }
+        receitas.push(r);
+        limparFormReceita();
+        salvar();
+        renderizarReceitas();
+    };
+
+    window.excluirReceita = function(index) { receitas.splice(index,1); salvar(); renderizarReceitas(); };
+
+    function limparFormReceita() {
+        ['r_medico','r_data','od_esf','od_cil','od_eixo','oe_esf','oe_cil','oe_eixo','r_obs'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function renderizarReceitas() {
+        let html = '<tr><th>Cliente</th><th>Médico</th><th>Data</th><th>OD</th><th>OE</th><th>Ações</th></tr>';
+        receitas.forEach((r,i) => {
+            html += `<tr><td>${r.cliente}</td><td>${r.medico||'-'}</td><td>${r.data||'-'}</td><td>${r.od}</td><td>${r.oe}</td>
+            <td><button class="btn-sm btn-perigo" onclick="excluirReceita(${i})">Excluir</button></td></tr>`;
+        });
+        document.getElementById('receitaTabela').innerHTML = html;
+    }
+
+    // ============ VENDAS ============
+    window.registrarVenda = function() {
+        const idx = parseInt(document.getElementById('v_produto').value);
+        if (isNaN(idx)) { alert('Selecione produto'); return; }
+        const qtd = parseInt(document.getElementById('v_qtd').value) || 1;
+        if (produtos[idx].qtd < qtd) { alert('Estoque insuficiente'); return; }
+        produtos[idx].qtd -= qtd;
+        const desconto = parseFloat(document.getElementById('v_desconto').value) || 0;
+        const totalBruto = produtos[idx].preco * qtd;
+        const total = Math.max(0, totalBruto - desconto);
+        vendas.push({
+            cliente: document.getElementById('v_cliente').value,
+            produto: produtos[idx].nome,
+            qtd, total, desconto,
+            forma: document.getElementById('v_forma').value,
+            parcelas: document.getElementById('v_parcelas').value,
+            data: new Date().toISOString().slice(0,10)
+        });
+        document.getElementById('v_qtd').value = 1;
+        document.getElementById('v_desconto').value = 0;
+        salvar();
+        renderizarVendas();
+        renderizarEstoque();
+        renderizarProdutos();
+        renderizarSelects();
+    };
+
+    window.excluirVenda = function(index) { vendas.splice(index,1); salvar(); renderizarVendas(); };
+
+    function renderizarVendas() {
+        let html = '<tr><th>Data</th><th>Cliente</th><th>Produto</th><th>Qtd</th><th>Total</th><th>Pagamento</th><th>Ações</th></tr>';
+        vendas.forEach((v,i) => {
+            html += `<tr><td>${v.data}</td><td>${v.cliente}</td><td>${v.produto}</td><td>${v.qtd}</td><td>R$ ${v.total.toFixed(2)}</td><td>${v.forma} ${v.parcelas}x</td>
+            <td><button class="btn-sm btn-perigo" onclick="excluirVenda(${i})">Excluir</button></td></tr>`;
+        });
+        document.getElementById('vendasTabela').innerHTML = html;
+    }
+
+    // ============ LABORATÓRIO ============
+    window.addPedido = function() {
+        const pedido = {
+            cliente: document.getElementById('l_cliente').value,
+            produto: document.getElementById('l_produto').value,
+            status: document.getElementById('l_status').value,
+            previsao: document.getElementById('l_previsao').value
+        };
+        if (!pedido.cliente || !pedido.produto) { alert('Preencha cliente e produto'); return; }
+        pedidos.push(pedido);
+        document.getElementById('l_produto').value = '';
+        salvar();
+        renderizarPedidos();
+    };
+
+    window.atualizarStatus = function(index, status) { pedidos[index].status = status; salvar(); renderizarPedidos(); };
+    window.excluirPedido = function(index) { pedidos.splice(index,1); salvar(); renderizarPedidos(); };
+
+    function renderizarPedidos() {
+        let html = '<tr><th>Cliente</th><th>Produto</th><th>Status</th><th>Previsão</th><th>Ações</th></tr>';
+        pedidos.forEach((p,i) => {
+            html += `<tr><td>${p.cliente}</td><td>${p.produto}</td>
+            <td><select onchange="atualizarStatus(${i}, this.value)" style="width:auto;padding:0.2rem;">
+                <option ${p.status=='Enviado'?'selected':''}>Enviado</option>
+                <option ${p.status=='Em Produção'?'selected':''}>Em Produção</option>
+                <option ${p.status=='Pronto'?'selected':''}>Pronto</option>
+                <option ${p.status=='Entregue'?'selected':''}>Entregue</option>
+            </select></td><td>${p.previsao||'-'}</td>
+            <td><button class="btn-sm btn-perigo" onclick="excluirPedido(${i})">Excluir</button></td></tr>`;
+        });
+        document.getElementById('labTabela').innerHTML = html;
+    }
+
+    // ============ FINANCEIRO ============
+    function renderizarFinanceiro() {
+        const total = vendas.reduce((s,v) => s+v.total, 0);
+        const custo = vendas.reduce((s,v) => {
+            const prod = produtos.find(p => p.nome === v.produto);
+            return s + (prod ? prod.custo * v.qtd : 0);
+        }, 0);
+        document.getElementById('cardsFinanceiro').innerHTML = `
+            <div class="mini-card"><div class="valor">R$ ${total.toFixed(2)}</div><div class="rotulo">Vendas</div></div>
+            <div class="mini-card"><div class="valor">R$ ${custo.toFixed(2)}</div><div class="rotulo">Custo</div></div>
+            <div class="mini-card"><div class="valor">R$ ${(total-custo).toFixed(2)}</div><div class="rotulo">Lucro</div></div>
+        `;
+        let html = '<tr><th>Data</th><th>Cliente</th><th>Produto</th><th>Valor</th><th>Lucro</th></tr>';
+        vendas.slice().reverse().forEach(v => {
+            const prod = produtos.find(p => p.nome === v.produto);
+            const lucro = v.total - (prod ? prod.custo * v.qtd : 0);
+            html += `<tr><td>${v.data}</td><td>${v.cliente}</td><td>${v.produto}</td><td>R$ ${v.total.toFixed(2)}</td><td>R$ ${lucro.toFixed(2)}</td></tr>`;
+        });
+        document.getElementById('finTabela').innerHTML = html;
+    }
+
+    // ============ DASHBOARD ============
+    function renderizarDashboard() {
+        document.getElementById('dashCards').innerHTML = `
+            <div class="mini-card"><div class="valor">${clientes.length}</div><div class="rotulo">Clientes</div></div>
+            <div class="mini-card"><div class="valor">${produtos.length}</div><div class="rotulo">Produtos</div></div>
+            <div class="mini-card"><div class="valor">${vendas.length}</div><div class="rotulo">Vendas</div></div>
+            <div class="mini-card"><div class="valor">R$ ${vendas.reduce((s,v)=>s+v.total,0).toFixed(2)}</div><div class="rotulo">Faturamento</div></div>
+        `;
+        let html = '<tr><th>Produto</th><th>Estoque</th><th>Mínimo</th><th>Status</th></tr>';
+        const baixos = produtos.filter(p => p.qtd <= p.min);
+        baixos.forEach(p => html += `<tr><td>${p.nome}</td><td>${p.qtd}</td><td>${p.min}</td><td><span class="badge badge-baixo">Repor</span></td></tr>`);
+        if (baixos.length===0) html += '<tr><td colspan="4" style="color:green;">✅ Tudo em ordem!</td></tr>';
+        document.getElementById('tabelaEstoqueBaixo').innerHTML = html;
+    }
+
+    // ============ SELECTS ============
+    function renderizarSelects() {
+        document.getElementById('r_cliente').innerHTML = clientes.map(c => `<option>${c.nome}</option>`).join('');
+        document.getElementById('v_cliente').innerHTML = clientes.map(c => `<option>${c.nome}</option>`).join('');
+        document.getElementById('v_produto').innerHTML = produtos.map((p,i) => `<option value="${i}">${p.nome} (R$ ${p.preco.toFixed(2)})</option>`).join('');
+        document.getElementById('l_cliente').innerHTML = clientes.map(c => `<option>${c.nome}</option>`).join('');
+    }
+
+    function renderizarTudo() {
+        renderizarClientes();
+        renderizarProdutos();
+        renderizarEstoque();
+        renderizarReceitas();
+        renderizarVendas();
+        renderizarPedidos();
+        renderizarFinanceiro();
+        renderizarDashboard();
+        renderizarSelects();
+    }
+
+    // ============ PERSONALIZAÇÃO ============
+    document.getElementById('nomeOtica').addEventListener('click', function() {
+        const novo = prompt('Nome da sua ótica:', this.textContent.replace('👓 ', ''));
+        if (novo && novo.trim()) {
+            this.textContent = '👓 ' + novo.trim();
+            storage.setItem('nomeOtica', novo.trim());
+        }
+    });
+    const nomeSalvo = storage.getItem('nomeOtica');
+    if (nomeSalvo) document.getElementById('nomeOtica').textContent = '👓 ' + nomeSalvo;
+
+    // ============ DATA/HORA ============
+    setInterval(() => {
+        const agora = new Date();
+        document.getElementById('dataHora').textContent = agora.toLocaleDateString('pt-BR', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) + ' • ' + agora.toLocaleTimeString('pt-BR');
+    }, 1000);
+
+    // Inicialização
+    renderizarTudo();
+    document.querySelector('button[data-tab="dashboard"]').click();
+})();
+</script>
+</body>
+</html>
